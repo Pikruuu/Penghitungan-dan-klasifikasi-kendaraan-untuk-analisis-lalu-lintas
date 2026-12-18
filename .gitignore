@@ -1,2 +1,6 @@
 # Ignore dataset images
 images/
+
+# Ignore generated feature CSVs 
+*_features.csv
+!contoh_features.csv
