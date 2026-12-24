@@ -12,8 +12,8 @@ SIZE = (64, 64)
 BINS = 8
 CLAHE = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
 COLUMNS = ([f"hog_{i}" for i in range(324)]
-           + [f"hist_{i}" for i in range(BINS * 3)]
-           + ["aspect_ratio", "label"])
+            + [f"hist_{i}" for i in range(BINS * 3)]
+            + ["aspect_ratio", "label"])
 
 def preprocess_pcd(img):
     l, a, b = cv2.split(cv2.cvtColor(img, cv2.COLOR_BGR2LAB))
@@ -70,12 +70,17 @@ def process_split(images_dir, labels_dir, shift, out_pcd, out_raw, workers):
 
 def main():
     root = Path(__file__).resolve().parent
+    out_dir = root / "features"
+    out_dir.mkdir(parents=True, exist_ok=True)
     workers = min(12, os.cpu_count() or 4)
-    for name, labels, shift in (("train", root / "new_labels", False),
-                                ("val", root / "VisDrone2019-DET-val" / "labels", True)):
-        process_split(root / f"VisDrone2019-DET-{name}" / "images", labels, shift,
-                      root / f"{name}_features.csv",
-                      root / f"{name}_raw_features.csv", workers)
+    splits = (
+        ("train", root / "images", root / "new_labels", False),
+        ("val", root.parent / "val" / "images", root.parent / "val" / "labels", True),
+    )
+    for name, images_dir, labels_dir, shift in splits:
+        process_split(images_dir, labels_dir, shift,
+                    out_dir / f"{name}_features.csv",
+                    out_dir / f"{name}_raw_features.csv", workers)
 
 if __name__ == "__main__":
     main()
